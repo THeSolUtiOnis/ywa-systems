@@ -6,19 +6,31 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="overlay"></div>
+  <div class="noise"></div>
 
-<div id="overlay"></div>
+  <div id="game">
+    <h1 id="roomTitle"></h1>
+    <p id="roomText"></p>
+    <p id="companionText"></p>
+    <p id="timer"></p>
+    <div id="choices"></div>
+  </div>
 
-<div id="game">
-  <h1 id="roomTitle"></h1>
-  <p id="roomText"></p>
-  <p id="companionText"></p>
-  <p id="timer"></p>
-  <div id="choices"></div>
-</div>
+  <div id="keypadPanel" aria-hidden="true">
+    <p class="keypad-label">SECURITY KEYPAD // ENTER CODE</p>
+    <input id="keypadInput" type="password" inputmode="numeric" maxlength="4" placeholder="----" autocomplete="off">
+    <p id="keypadHint">The metal is warm. Someone used this recently.</p>
+    <div class="keypad-actions">
+      <button id="keypadSubmit">Submit</button>
+      <button id="keypadCancel">Back away</button>
+    </div>
+  </div>
 
-<script src="script.js"></script>
+  <div id="deathFlash"></div>
+
+  <img id="mannequin" src="Mannequin.PNG" alt="Mannequin">
+
+  <script src="script.js"></script>
 </body>
 </html>
-
-<img id="mannequin" src="assets/Mannequin.png" alt="Mannequin">

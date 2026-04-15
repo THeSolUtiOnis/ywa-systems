@@ -1,18 +1,20 @@
 let timerInterval;
 let pausedTime = null;
 
-// =====================
-// THIS IS A TEST TAKE IT LIGHTLY
-// =====================
-const rooms = {
+const keypadPanel = document.getElementById("keypadPanel");
+const keypadInput = document.getElementById("keypadInput");
+const keypadHint = document.getElementById("keypadHint");
+const keypadSubmit = document.getElementById("keypadSubmit");
+const keypadCancel = document.getElementById("keypadCancel");
 
+const rooms = {
   init: {
     title: "Initialization Chamber",
-    text: "A mannequin is bolted into a metal frame. A blade rests beneath it.",
+    text: "A mannequin is bolted into a stained frame. A rusted blade hums below it.",
     companion: "This unit measures hesitation.",
     timer: 30,
     choices: [
-      { text: "Examine keypad", next: "hallway" },
+      { text: "Examine keypad", action: "open_keypad" },
       { text: "Wait", next: "death_camera" },
       { text: "Touch mannequin", next: "init_touch", pauseTimer: true }
     ]
@@ -20,19 +22,16 @@ const rooms = {
 
   init_touch: {
     title: "Initialization Chamber",
-    text: "The surface is cold. The eyes do not react.",
+    text: "The surface is freezing. It feels damp, like skin left in cold water.",
     companion: "Please don't.",
     choices: [
       { text: "Step back", next: "init", resumeTimer: true }
     ]
   },
 
-  // =====================
-  // TEST 2 — HALLWAY
-  // =====================
   hallway: {
     title: "Compliance Corridor",
-    text: "EXIT signs repeat endlessly. A figure stands down the hall.",
+    text: "EXIT signs buzz overhead while tape hiss leaks from unseen speakers.",
     companion: "The signs are decorative.",
     choices: [
       { text: "Follow the EXIT signs", next: "death_camera" },
@@ -43,29 +42,23 @@ const rooms = {
 
   hallway_observe: {
     title: "Compliance Corridor",
-    text: "The body on the floor looks recent.",
+    text: "A body on the floor twitches every time the lights flicker.",
     companion: "I failed this one.",
     choices: [
       { text: "Continue forward", next: "theater" }
     ]
   },
 
-  // =====================
-  // DEATH ROOM
-  // =====================
   death_camera: {
     title: "Observation Terminated",
-    text: "The camera continues recording.",
-    companion: "Thank you for your participation.",
+    text: "",
+    companion: "",
     choices: []
   },
 
-  // =====================
-  // NEXT ROOM PLACEHOLDER
-  // =====================
   theater: {
     title: "Observation Theater",
-    text: "Seats face a darkened glass wall.",
+    text: "Rows of empty seats face a black mirror. Something moves behind your reflection.",
     companion: "This was my station.",
     choices: [
       { text: "Continue", next: "end_placeholder" }
@@ -80,9 +73,6 @@ const rooms = {
   }
 };
 
-// =====================
-// ENGINE (DON'T TOUCH)
-// =====================
 function pauseTimer() {
   if (timerInterval) {
     clearInterval(timerInterval);
@@ -96,9 +86,72 @@ function resumeTimer() {
   }
 }
 
+function openKeypad() {
+  pauseTimer();
+  keypadInput.value = "";
+  keypadHint.textContent = "A smear of dried blood marks four keys.";
+  keypadPanel.classList.add("visible");
+  keypadPanel.setAttribute("aria-hidden", "false");
+  setTimeout(() => keypadInput.focus(), 100);
+}
+
+function closeKeypad(resume = true) {
+  keypadPanel.classList.remove("visible");
+  keypadPanel.setAttribute("aria-hidden", "true");
+  if (resume) resumeTimer();
+}
+
+function createBloodDrips() {
+  document.querySelectorAll(".blood-drip").forEach(node => node.remove());
+
+  for (let i = 0; i < 10; i++) {
+    const drip = document.createElement("div");
+    drip.className = "blood-drip";
+    drip.style.left = `${Math.random() * 100}vw`;
+    drip.style.animationDelay = `${Math.random() * 0.8}s`;
+    drip.style.height = `${80 + Math.random() * 120}px`;
+    document.body.appendChild(drip);
+    setTimeout(() => drip.remove(), 5000);
+  }
+}
+
+function runDeathSequence() {
+  const title = document.getElementById("roomTitle");
+  const text = document.getElementById("roomText");
+  const companion = document.getElementById("companionText");
+
+  document.body.classList.add("death-flash");
+  title.classList.add("glitch");
+  createBloodDrips();
+
+  title.textContent = "OBSERVATION TERMINATED";
+  text.textContent = "";
+  companion.textContent = "";
+
+  const message = "Thank you for your participation.";
+  let index = 0;
+
+  setTimeout(() => {
+    const typer = setInterval(() => {
+      text.textContent += message[index] || "";
+      index++;
+      if (index > message.length) {
+        clearInterval(typer);
+        companion.textContent = "the camera continues recording.";
+        companion.classList.add("flicker");
+      }
+    }, 70);
+  }, 450);
+}
+
 function loadRoom(key, choice) {
   const room = rooms[key];
-  
+
+  if (choice && choice.action === "open_keypad") {
+    openKeypad();
+    return;
+  }
+
   if (choice && choice.pauseTimer) {
     pauseTimer();
   } else if (choice && choice.resumeTimer) {
@@ -106,10 +159,10 @@ function loadRoom(key, choice) {
     document.getElementById("roomTitle").textContent = room.title;
     document.getElementById("roomText").textContent = room.text;
     document.getElementById("companionText").textContent = room.companion;
-    
+
     const choicesDiv = document.getElementById("choices");
     choicesDiv.innerHTML = "";
-    
+
     room.choices.forEach(c => {
       const btn = document.createElement("button");
       btn.textContent = c.text;
@@ -122,6 +175,10 @@ function loadRoom(key, choice) {
     pausedTime = null;
     document.getElementById("timer").textContent = "";
   }
+
+  document.getElementById("roomTitle").classList.remove("glitch");
+  document.getElementById("companionText").classList.remove("flicker");
+  document.body.classList.remove("death-flash");
 
   document.getElementById("roomTitle").textContent = room.title;
   document.getElementById("roomText").textContent = room.text;
@@ -138,6 +195,7 @@ function loadRoom(key, choice) {
   });
 
   if (room.timer) startTimer(room.timer);
+  if (key === "death_camera") runDeathSequence();
 }
 
 function startTimer(seconds) {
@@ -156,7 +214,24 @@ function startTimer(seconds) {
   }, 1000);
 }
 
-// =====================
-// START GAME
-// =====================
+keypadSubmit.addEventListener("click", () => {
+  const code = keypadInput.value.trim();
+  if (code === "1946") {
+    keypadHint.textContent = "UNLOCK ACCEPTED.";
+    closeKeypad(false);
+    loadRoom("hallway");
+  } else {
+    keypadHint.textContent = "INVALID CODE. SOMETHING MOVED BEHIND YOU.";
+    keypadInput.value = "";
+    keypadInput.focus();
+  }
+});
+
+keypadCancel.addEventListener("click", () => closeKeypad(true));
+
+keypadInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") keypadSubmit.click();
+  if (event.key === "Escape") closeKeypad(true);
+});
+
 loadRoom("init");
