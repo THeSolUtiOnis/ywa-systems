@@ -1,31 +1,77 @@
 body {
   margin: 0;
-  background: black;
-  color: #eaeaea;
-  font-family: monospace;
+  min-height: 100vh;
+  background: radial-gradient(circle at center, #101010 0%, #000 65%);
+  color: #e6e6e6;
+  font-family: "Courier New", monospace;
+  overflow-x: hidden;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.06) 0px,
+    rgba(255, 255, 255, 0.06) 1px,
+    transparent 2px,
+    transparent 4px
+  );
+  opacity: 0.2;
+  mix-blend-mode: screen;
+  z-index: 5;
+}
+
+.noise {
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 3px 3px;
+  opacity: 0.14;
+  pointer-events: none;
+  animation: noiseJitter 0.2s infinite;
+  z-index: 4;
 }
 
 #overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.6);
+  background: rgba(0, 0, 0, 0.7);
+  box-shadow: inset 0 0 110px rgba(120, 0, 0, 0.5);
   z-index: -1;
 }
 
 #game {
-  max-width: 650px;
+  max-width: 660px;
   margin: 60px auto;
-  padding: 20px;
+  padding: 28px;
+  border: 1px solid #2e2e2e;
+  background: rgba(0, 0, 0, 0.75);
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+  position: relative;
+  z-index: 10;
 }
 
 h1 {
-  font-size: 1.4em;
-  letter-spacing: 2px;
+  font-size: 1.45em;
+  letter-spacing: 2.3px;
+  text-transform: uppercase;
+  color: #f0f0f0;
+  margin-top: 0;
+}
+
+#roomText,
+#companionText,
+#timer {
+  line-height: 1.45;
 }
 
 #companionText {
-  margin-top: 20px;
-  color: #bdbdbd;
+  margin-top: 18px;
+  color: #adadad;
   font-style: italic;
 }
 
@@ -34,27 +80,153 @@ button {
   width: 100%;
   margin: 10px 0;
   padding: 12px;
-  background: #0f0f0f;
-  color: white;
-  border: 1px solid #444;
+  background: #111;
+  color: #efefef;
+  border: 1px solid #4a4a4a;
   cursor: pointer;
   text-align: left;
+  font-family: inherit;
+  letter-spacing: 0.5px;
 }
 
 button:hover {
-  background: darkred;
+  background: #2b0808;
+  border-color: #8b1a1a;
 }
 
 #timer {
-  color: red;
+  color: #d44;
   font-weight: bold;
   margin-top: 10px;
+  letter-spacing: 1px;
 }
+
 #mannequin {
-  position: absolute;
-  width: 200px;        
+  position: fixed;
+  right: 6%;
+  bottom: 4%;
+  width: 180px;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-  filter: contrast(1.1);
+  filter: contrast(1.2) brightness(0.8);
   pointer-events: none;
+  opacity: 0.55;
+  z-index: 2;
+}
+
+#keypadPanel {
+  position: fixed;
+  left: 50%;
+  bottom: -340px;
+  transform: translateX(-50%);
+  width: min(440px, calc(100% - 30px));
+  background: rgba(3, 3, 3, 0.97);
+  border: 1px solid #6a2323;
+  padding: 20px;
+  box-shadow: 0 -8px 35px rgba(120, 0, 0, 0.35);
+  transition: bottom 0.6s ease;
+  z-index: 50;
+}
+
+#keypadPanel.visible {
+  bottom: 10px;
+}
+
+.keypad-label {
+  color: #de8c8c;
+  letter-spacing: 1px;
+  margin-top: 0;
+}
+
+#keypadInput {
+  width: 100%;
+  box-sizing: border-box;
+  background: #080808;
+  color: #f8d8d8;
+  border: 1px solid #6a2323;
+  padding: 12px;
+  font-family: inherit;
+  font-size: 1.15em;
+  letter-spacing: 8px;
+  text-align: center;
+}
+
+#keypadHint {
+  min-height: 22px;
+  color: #b6b6b6;
+  margin: 12px 0;
+}
+
+.keypad-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.keypad-actions button {
+  flex: 1;
+  text-align: center;
+}
+
+#deathFlash {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, rgba(255, 0, 0, 0.18) 0%, rgba(180, 0, 0, 0.78) 100%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+
+body.death-flash #deathFlash {
+  animation: bloodFlash 0.5s ease-out 2;
+}
+
+.blood-drip {
+  position: fixed;
+  top: -20px;
+  width: 14px;
+  height: 140px;
+  background: linear-gradient(to bottom, #420000, #9c0000);
+  border-radius: 0 0 10px 10px;
+  opacity: 0.8;
+  z-index: 41;
+  animation: drip 4s linear forwards;
+}
+
+#roomTitle.glitch {
+  animation: glitchText 1s steps(2, end) 3;
+}
+
+.flicker {
+  animation: flicker 1.2s infinite;
+}
+
+@keyframes noiseJitter {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-1px, 1px); }
+  50% { transform: translate(1px, -1px); }
+  75% { transform: translate(-1px, 0px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes glitchText {
+  0% { text-shadow: 1px 0 red, -1px 0 cyan; }
+  30% { text-shadow: -2px 0 red, 2px 0 cyan; }
+  60% { text-shadow: 2px 0 red, -2px 0 cyan; }
+  100% { text-shadow: 0 0 2px rgba(255,255,255,.25); }
+}
+
+@keyframes flicker {
+  0%, 18%, 22%, 60%, 100% { opacity: 1; }
+  20%, 58% { opacity: 0.35; }
+}
+
+@keyframes bloodFlash {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes drip {
+  0% { transform: translateY(0); opacity: 0.85; }
+  100% { transform: translateY(120vh); opacity: 0; }
 }
